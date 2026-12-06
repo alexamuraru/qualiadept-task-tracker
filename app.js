@@ -70,3 +70,56 @@ document.addEventListener('click', function (e) {
     e.target.closest('tr').remove();
   }
 });
+
+// ============================================================
+// Sesiunea 5: JS Asincron (Fetch API & Task-uri Active)
+// ============================================================
+// Cerințe Tehnice:
+// 1. Declară o Arrow Function asincronă:
+//    const incarcaTaskuriInitiale = async () => { ... };
+// 2. În interiorul funcției, apelează:
+//    const response = await fetch('https://jsonplaceholder.typicode.com/todos?_limit=5');
+// 3. Despachetează răspunsul: const taskuri = await response.json();
+// 4. Selectează lista din HTML: const activeTasksList = document.querySelector('#active-tasks-list');
+// 5. Iterează prin taskuri (cu forEach sau for):
+//    - Creează dinamic un element <li> (document.createElement('li')).
+//    - Setează textul cu titlul task-ului (li.textContent = task.title).
+//    - Adaugă elementul în listă (activeTasksList.appendChild(li)).
+// 6. Apelează funcția la finalul fișierului: incarcaTaskuriInitiale();
+// ============================================================
+
+// Adaugă aici funcția asincronă incarcaTaskuriInitiale și apelarea ei:
+const incarcaTaskuriInitiale = async () => {
+  const listaTaskuri = document.querySelector("#active-tasks-list");
+
+  try {
+    // 2\. Facem cererea de rețea (Așteptăm "Chelnerul")
+    const raspuns = await fetch('https://jsonplaceholder.typicode.com/todos?_limit=5');
+
+    // Verificăm dacă statusul e 200 OK
+    if (!raspuns.ok) throw new Error("Eroare de Server!");
+
+    // 3\. Despachetăm datele JSON
+    const taskuriDeLaServer = await raspuns.json();
+
+    // 4\. Parcurgem lista și injectăm în DOM (Fix ca în Sesiunea 4)
+    for (let i = 0; i < taskuriDeLaServer.length; i++) {
+      const liNou = document.createElement('li');
+      liNou.className = 'task-item';
+      // Preluăm proprietatea 'title' din obiectul JSON returnat de API
+      liNou.textContent = "☁️ " + taskuriDeLaServer[i].title;
+      console.log("Taskul curent:", taskuriDeLaServer[i].title);
+      listaTaskuri.appendChild(liNou);
+      console.log("Lista curentă de taskuri:", listaTaskuri);
+    }
+
+  } catch (eroare) {
+    // 5\. Ce facem dacă internetul e picat sau API-ul nu răspunde?
+    console.error("Atenție, a picat cererea:", eroare);
+    listaTaskuri.innerHTML = '<li style="color: red; font-weight: bold;">Eroare critică de rețea. Nu am putut încărca datele.</li>';
+  }
+}
+
+// Declanșăm funcția automat la rularea scriptului
+incarcaTaskuriInitiale();
+
